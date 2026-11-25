@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Student Management Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">M</span><span>STUDENT <small>MANAGEMENT PORTAL</small></span></a>
+    <div class="admin-profile"><div class="profile-icon">A</div><div><h4>Administrator</h4><p>Portal manager</p></div></div>
+    <p class="menu-heading">WORKSPACE</p>
+    <nav class="side-nav">
+      <a class="{% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span>▦</span> Dashboard</a>
+      <a class="{% if request.endpoint == 'students' %}active{% endif %}" href="{{ url_for('students') }}"><span>♙</span> Students</a>
+      <a href="{{ url_for('students') }}#add-student"><span>＋</span> Add Student</a>
+      <a class="{% if request.endpoint in ['documents','upload_document','download_document','delete_document'] %}active{% endif %}" href="{{ url_for('documents') }}"><span>▤</span> Documents <em>{{ sidebar_document_count }}</em></a>
+      <a class="{% if request.endpoint == 'reports' %}active{% endif %}" href="{{ url_for('reports') }}"><span>▥</span> Reports</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="secure-note">● &nbsp; System operational</div><div class="sidebar-foot">Student Management Portal · 2026</div></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><p class="eyebrow">STUDENT PORTAL / WORKSPACE</p><h1>{% block heading %}Dashboard{% endblock %}</h1><p class="top-subtitle">Manage student information, documents and insights.</p></div><div class="admin-label"><span class="online-dot"></span> Administrator</div></header>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="alerts">{% for category,message in messages %}<div class="alert {{ category }}"><span>{{ '✓' if category == 'success' else '!' }}</span>{{ message }}<button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+    <footer>© 2026 Student Management Portal <span>Student &amp; Document Management</span></footer>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

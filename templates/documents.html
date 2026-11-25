@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Documents | Student Management Portal{% endblock %}{% block heading %}Document Management{% endblock %}
+{% block content %}
+<section class="page-intro"><div><h2>Student documents</h2><p>Upload, find, download and manage student files in one place.</p></div><div class="mini-stat"><strong>{{ documents|length }}</strong><span>Matching documents</span></div></section>
+<section class="content-card upload-card"><div class="section-header"><div><h3><span class="heading-icon">＋</span> Upload a document</h3><p>PDF, DOCX, JPG, JPEG or PNG · Maximum 16 MB</p></div><span class="secure-pill">🔒 Private file storage</span></div>
+{% if students %}<form action="{{ url_for('upload_document') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+  <div class="form-group"><label for="student_id">Link to student *</label><select name="student_id" id="student_id" required><option value="">Choose a student</option>{% for student in students %}<option value="{{ student.id }}">{{ student.student_code or ('#' ~ student.id) }} — {{ student.name }}</option>{% endfor %}</select></div>
+  <div class="form-group"><label for="document_name">Document title</label><input type="text" id="document_name" name="document_name" placeholder="e.g. Semester marksheet"></div>
+  <div class="form-group file-field"><label for="document">Choose file *</label><input type="file" id="document" name="document" accept=".pdf,.docx,.jpg,.jpeg,.png" required><small id="file-name">No file selected</small></div>
+  <button class="primary-btn" type="submit">↑ Upload document</button>
+</form>{% else %}<div class="empty-state"><div class="empty-icon">♙</div><h3>Add a student first</h3><p>Documents must be associated with an existing student record.</p><a class="primary-btn" href="{{ url_for('students') }}#add-student">Add student</a></div>{% endif %}
+</section>
+<section class="content-card"><div class="section-header"><div><h3>Document library</h3><p>All uploaded files and their student associations</p></div><form class="search-form" method="GET" action="{{ url_for('documents') }}"><input class="search-input" type="search" name="q" value="{{ search }}" placeholder="Search name, student ID, document..."><button class="secondary-btn" type="submit">Search</button>{% if search %}<a class="text-link" href="{{ url_for('documents') }}">Clear</a>{% endif %}</form></div>
+<div class="table-container"><table><thead><tr><th>DOCUMENT</th><th>STUDENT</th><th>TYPE</th><th>UPLOADED</th><th>ACTIONS</th></tr></thead><tbody>
+{% for doc in documents %}<tr><td><div class="file-cell"><span class="file-icon {{ doc.document_type|lower }}">{{ doc.document_type }}</span><div><strong>{{ doc.document_name }}</strong><small>{{ doc.stored_filename[:18] }}…</small></div></div></td><td><strong>{{ doc.student_name }}</strong><small class="cell-sub">{{ doc.student_code or ('#' ~ doc.student_id) }}</small></td><td><span class="type-tag">{{ doc.document_type }}</span></td><td>{{ doc.uploaded_at }}</td><td><div class="action-group"><a class="download-btn" href="{{ url_for('download_document', document_id=doc.id) }}">↓ Download</a><form method="POST" action="{{ url_for('delete_document', document_id=doc.id) }}" data-confirm="Delete this document permanently? The stored file will also be removed."><button class="icon-delete" type="submit" title="Delete document">×</button></form></div></td></tr>
+{% else %}<tr><td colspan="5"><div class="empty-state compact"><div class="empty-icon">▤</div><h3>No documents found</h3><p>{% if search %}Try a different search term.{% else %}Uploaded documents will appear here.{% endif %}</p></div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

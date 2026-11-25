@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Edit Student | Student Management Portal{% endblock %}
+{% block heading %}Edit Student Details{% endblock %}
+{% block content %}
+<section class="content-card">
+  <div class="section-header"><div><h3>Update student information</h3><p>Change the details below and save your updates. Fields marked * are required.</p></div><span class="student-code">{{ student.student_code or ('STU%05d'|format(student.id)) }}</span></div>
+  <form method="POST" action="{{ url_for('update_student', student_id=student.id) }}" class="student-form enhanced-form">
+    <div class="form-group"><label>Student ID</label><input value="{{ student.student_code or ('STU%05d'|format(student.id)) }}" readonly></div>
+    <div class="form-group"><label>Full name *</label><input name="name" value="{{ student.name }}" required maxlength="150"></div>
+    <div class="form-group"><label>Email address *</label><input type="email" name="email" value="{{ student.email }}" required maxlength="254"></div>
+    <div class="form-group"><label>Phone</label><input name="phone" value="{{ student.phone or '' }}" maxlength="30"></div>
+    <div class="form-group"><label>Department</label><input name="department" value="{{ student.department or '' }}" maxlength="100"></div>
+    <div class="form-group"><label>Course *</label><input name="course" value="{{ student.course }}" required maxlength="150"></div>
+    <div class="form-group"><label>Gender</label><select name="gender"><option value="">Select</option>{% for value in ['Female', 'Male', 'Other', 'Prefer not to say'] %}<option value="{{ value }}" {% if student.gender == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+    <div class="form-group"><label>Date of birth</label><input type="date" name="dob" value="{{ student.dob or '' }}"></div>
+    <div class="form-group"><label>Year of study</label><select name="year_of_study"><option value="">Select year</option>{% for value in ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year'] %}<option value="{{ value }}" {% if student.year_of_study == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+    <div class="form-group"><label>Status</label><select name="status"><option value="Active" {% if (student.status or 'Active') == 'Active' %}selected{% endif %}>Active</option><option value="Inactive" {% if student.status == 'Inactive' %}selected{% endif %}>Inactive</option></select></div>
+    <div class="form-group full-width"><label>Address</label><input name="address" value="{{ student.address or '' }}" maxlength="500"></div>
+    <div class="form-actions edit-form-actions"><button class="primary-btn" type="submit">Save Changes</button><a class="secondary-btn" href="{{ url_for('students') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}
