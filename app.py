@@ -339,7 +339,7 @@ def file_too_large(error):
     flash('File is too large. Maximum upload size is 16 MB.', 'error')
     return redirect(url_for('documents'))
 
-
+init_db()
 if __name__ == '__main__':
     init_db()
     port = int(os.environ.get('PORT', '5001'))
